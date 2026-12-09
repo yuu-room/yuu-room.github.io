@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一ノ瀬悠 | ICHINOSE YUU</title>
+<meta name="claude:search" content="VTuber・一ノ瀬悠の公式ホームページの試作。水色と白のドット背景にしゃぼん玉と花、丸い文字。オープニング、お知らせ、今週の配信予定、プロフィール、リンクが縦に並ぶ1ページ構成。">
+<meta name="description" content="一ノ瀬悠(VTuber)の公式ホームページ。配信予定・お知らせ・リンクはここから。">
+<meta name="theme-color" content="#9ad4f2">
+<meta property="og:title" content="一ノ瀬悠 | ICHINOSE YUU">
+<meta property="og:description" content="一ノ瀬悠(VTuber)の公式ホームページ">
+<meta property="og:image" content="img/chibi.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="一ノ瀬悠">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --sky:#9ad4f2; --sky-deep:#5fb4e0; --sky-pale:#eaf6fd; --sky-mist:#d4ecfa;
+  --ink:#2c4a62; --ink-soft:#5f7f96; --white:#fff;
+  --lilac:#b9a8f0; --pink:#ffd7ea;
+  --radius:22px;
+  --font:'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic UI','Meiryo',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--font);color:var(--ink);font-weight:500;line-height:1.8;
+  background-color:var(--sky-pale);
+  background-image:radial-gradient(circle,rgba(154,212,242,.55) 2.2px,transparent 2.6px);
+  background-size:22px 22px;
+  overflow-x:hidden;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+img{max-width:100%;display:block}
+a{color:inherit}
+.wrap{width:min(100%,560px);margin:0 auto;padding:0 18px}
+
+/* ふわふわ泡(飾り。素材に差し替え可) */
+.bubbles{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.bubble{
+  position:absolute;bottom:-80px;border-radius:50%;
+  background:url(img/bubble.webp) center/contain no-repeat;
+  animation:rise linear infinite;opacity:.9;
+}
+@keyframes rise{
+  0%{transform:translate(0,0) scale(.8);opacity:0}
+  10%{opacity:.9}
+  50%{transform:translate(var(--dx),-55vh) scale(1)}
+  100%{transform:translate(calc(var(--dx)*-1),-115vh) scale(1.08);opacity:0}
+}
+
+main,header,footer{position:relative;z-index:1}
+
+/* オープニング */
+#opening{
+  position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  background-color:var(--sky);
+  background-image:radial-gradient(circle,rgba(255,255,255,.55) 2.4px,transparent 2.8px);
+  background-size:22px 22px;
+  cursor:pointer;transition:opacity .9s ease,visibility .9s;
+}
+#opening.gone{opacity:0;visibility:hidden}
+#opening .op-logo{width:min(82vw,430px);filter:drop-shadow(0 5px 10px rgba(44,74,98,.2));opacity:0;transform:scale(.7) translateY(24px);animation:pop 1.1s .4s cubic-bezier(.2,1.4,.4,1) forwards}
+#opening .op-chibi{width:min(34vw,150px);opacity:0;animation:fadeup .9s 1.1s ease forwards}
+#opening .op-tap{color:#fff;font-weight:900;letter-spacing:.28em;font-size:16px;text-shadow:0 0 6px rgba(44,74,98,.55),0 2px 10px rgba(44,74,98,.5);opacity:0;animation:fadeup .8s 1.7s ease forwards,blink 1.8s 2.5s ease-in-out infinite}
+@keyframes pop{to{opacity:1;transform:none}}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:.6}}
+#opening .bubble{z-index:0}
+
+/* ヒーロー */
+.hero{padding:44px 0 8px;text-align:center}
+.hero-logo{width:min(88%,420px);margin:0 auto;filter:drop-shadow(0 4px 8px rgba(44,74,98,.16))}
+.hero-chibi{width:min(56%,230px);margin:12px auto 0;animation:bob 3.4s ease-in-out infinite;cursor:pointer}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.hero-copy{margin-top:10px;font-weight:900;font-size:17px;color:var(--ink)}
+.hero-copy small{display:block;font-weight:500;color:var(--ink-soft);font-size:13px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:13px 22px;border-radius:999px;font-weight:900;text-decoration:none;font-size:15px;
+  border:2.5px solid #fff;box-shadow:0 6px 0 rgba(95,180,224,.45);transition:transform .15s,box-shadow .15s;
+}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(95,180,224,.45)}
+.btn.main{background:var(--sky-deep);color:#fff}
+.btn.sub{background:#fff;color:var(--ink)}
+
+/* セクション */
+section{margin-top:44px}
+.card{
+  background:rgba(255,255,255,.88);border:3px solid #fff;border-radius:var(--radius);
+  box-shadow:0 8px 0 rgba(154,212,242,.55),0 18px 30px rgba(95,180,224,.18);
+  padding:22px 18px;backdrop-filter:blur(2px);
+}
+h2{font-size:22px;font-weight:900;text-align:center;letter-spacing:.06em;color:var(--ink)}
+h2 .en{display:block;font-size:11px;letter-spacing:.3em;color:var(--sky-deep);font-weight:700;margin-top:-2px}
+h2::before{content:"🌼";display:block;font-size:18px;margin-bottom:2px}
+.lead{margin-top:6px;text-align:center;color:var(--ink-soft);font-size:13px}
+
+/* お知らせ */
+.notice-list{list-style:none;margin-top:16px;display:grid;gap:10px}
+.notice-list li{display:flex;gap:12px;align-items:baseline;padding:12px 14px;border-radius:16px;background:var(--sky-pale);min-width:0}
+.notice-list time{flex:none;font-size:12px;font-weight:900;color:#fff;background:var(--sky-deep);padding:2px 10px;border-radius:999px}
+.notice-list span{min-width:0;overflow-wrap:anywhere;word-break:keep-all}
+.empty{margin-top:14px;text-align:center;color:var(--ink-soft);font-size:14px}
+
+/* 配信予定 */
+.week{margin-top:16px;display:grid;gap:8px}
+.day{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:var(--sky-pale);min-width:0}
+.day .dname{text-align:center;line-height:1.2}
+.day .dname b{display:block;font-size:13px;font-weight:900;color:var(--sky-deep)}
+.day .dname i{font-style:normal;font-size:12px;color:var(--ink-soft)}
+.day.today{margin-bottom:5px;background:var(--sky-deep);border:2.5px solid #fff;box-shadow:0 5px 0 rgba(95,180,224,.45);color:#fff}
+.day.today .dname b{color:#fff}
+.day.today .dname i{color:#eaf6fd}
+.day.today .dname::after{content:"TODAY";display:block;margin:3px auto 0;width:fit-content;font-size:9px;font-weight:900;letter-spacing:.08em;color:var(--sky-deep);background:#fff;border-radius:999px;padding:0 7px;line-height:1.5}
+.day.today .none{color:#eaf6fd}
+.day.today .item .p{background:#fff;color:var(--sky-deep)}
+.day .items{display:grid;gap:4px;min-width:0}
+.day .item{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;min-width:0}
+.day .item .t{font-weight:900;font-size:15px}
+.day .item .p{font-size:11px;font-weight:900;color:#fff;background:var(--lilac);border-radius:999px;padding:1px 9px}
+.day .item .n{min-width:0;overflow-wrap:anywhere}
+.day .none{color:#9db8c9;font-size:13px}
+
+/* プロフィール */
+.prof{margin-top:16px;display:grid;gap:18px;justify-items:center}
+.prof-img{position:relative;width:min(74%,300px)}
+.prof-img img{width:100%;filter:drop-shadow(0 10px 14px rgba(44,74,98,.18))}
+.outfits{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.outfits button{font-family:inherit;font-weight:900;font-size:13px;border:2.5px solid #fff;border-radius:999px;padding:6px 14px;background:var(--sky-mist);color:var(--ink);cursor:pointer}
+.outfits button[aria-pressed="true"]{background:var(--sky-deep);color:#fff}
+.prof-text{width:100%}
+.prof-text dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:baseline}
+.prof-text dt{font-weight:900;font-size:12px;color:#fff;background:var(--sky-deep);border-radius:999px;padding:1px 12px;text-align:center}
+.prof-text dd{min-width:0;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{white-space:nowrap;background:var(--sky-pale);border-radius:999px;padding:1px 12px;font-size:13px;font-weight:700}
+
+/* リンク */
+.links{margin-top:16px;display:grid;gap:12px}
+.link{
+  display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:12px;
+  padding:13px 16px;border-radius:18px;background:#fff;text-decoration:none;
+  border:2.5px solid var(--sky);box-shadow:0 5px 0 rgba(154,212,242,.55);transition:transform .15s,box-shadow .15s;min-width:0}
+.link:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(154,212,242,.55)}
+.link .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sky-mist);font-size:21px}
+.link b{display:block;font-weight:900;line-height:1.3}
+.link small{display:block;color:var(--ink-soft);font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.link .go{color:var(--sky-deep);font-weight:900}
+
+/* フッター */
+footer{margin-top:54px;padding:34px 0 40px;text-align:center;color:var(--ink-soft);font-size:12px}
+footer .totop{display:inline-block;margin-bottom:18px;font-weight:900;font-size:13px;color:var(--ink);text-decoration:none;background:#fff;border-radius:999px;padding:8px 20px;border:2.5px solid var(--sky)}
+details.credit{margin:0 auto;max-width:420px;text-align:left;background:rgba(255,255,255,.75);border-radius:16px;padding:10px 16px}
+details.credit summary{cursor:pointer;font-weight:900;text-align:center;list-style:none}
+details.credit summary::-webkit-details-marker{display:none}
+details.credit ul{list-style:none;margin-top:10px;display:grid;gap:6px}
+details.credit li{overflow-wrap:anywhere}
+.copy{margin-top:14px}
+
+.pop{position:fixed;z-index:50;pointer-events:none;font-size:20px;animation:floatup 1.2s ease-out forwards}
+@keyframes floatup{to{transform:translateY(-90px) scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.bubble,.hero-chibi,#opening .op-tap{animation:none}}
+</style>
+</head>
+<body>
+
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
+
+<div id="opening" role="button" aria-label="タップしてはじめる">
+  <img class="op-logo" src="img/logo.webp" alt="一ノ瀬悠 ICHINOSE YUU">
+  <img class="op-chibi" src="img/chibi.webp" alt="">
+  <p class="op-tap">TAP TO START</p>
+</div>
+
+<header class="hero">
+  <div class="wrap">
+    <h1><img class="hero-logo" src="img/logo.webp" alt="一ノ瀬悠 ICHINOSE YUU"></h1>
+    <img class="hero-chibi" id="chibi" src="img/chibi.webp" alt="一ノ瀬悠のちびキャラ">
+    <p class="hero-copy">VTuber<small>ゲーム配信・歌枠</small></p>
+    <div class="cta">
+      <a class="btn main" id="watchBtn" href="https://twitch.tv/yuu8084645" target="_blank" rel="noopener">▶ 配信を見にいく</a>
+      <a class="btn sub" href="#schedule">今週の配信予定</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="news">
+    <div class="card" id="noticeBox">
+      <h2>お知らせ<span class="en">NEWS</span></h2>
+      <ul class="notice-list" id="noticeList"></ul>
+    </div>
+  </section>
+
+  <section id="schedule">
+    <div class="card">
+      <h2>今週の配信予定<span class="en">SCHEDULE</span></h2>
+      <p class="lead" id="weekRange"></p>
+      <div class="week" id="week"></div>
+    </div>
+  </section>
+
+  <section id="profile">
+    <div class="card">
+      <h2>プロフィール<span class="en">PROFILE</span></h2>
+      <div class="prof">
+        <div class="prof-img"><img id="outfitImg" src="img/vbody.webp" alt="一ノ瀬悠"></div>
+        <div class="outfits" id="outfits" hidden></div>
+        <div class="prof-text">
+          <dl id="profDl"></dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="links">
+    <div class="card">
+      <h2>リンク<span class="en">LINKS</span></h2>
+      <div class="links" id="linkList"></div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="totop" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">▲ ページの上へ</a>
+    <details class="credit">
+      <summary>クレジット</summary>
+      <ul>
+        <li>ロゴ・イラスト：一ノ瀬悠さま</li><li>しゃぼん玉：<a href="https://booth.pm/ja/items/7387531" target="_blank" rel="noopener">甘樫(BOOTH・かわいい素材屋さん)</a></li>
+        <li>サイト制作：<a href="https://minatohiro-official.github.io/iroha-minto/" target="_blank" rel="noopener">イロハミント / IROHA MINTO（湊音ヒロ）</a></li>
+      </ul>
+    </details>
+    <p class="copy">© 一ノ瀬悠</p>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+  var CFG = window.YUU_CONFIG || {};
+  var DEF = window.YUU_DATA || {};
+  var DAYS = ['月','火','水','木','金','土','日'];
+  function $(id){return document.getElementById(id)}
+
+  /* 閲覧パスワード(試作の間だけ。公開時は config.js の gate を空にする) */
+  if(CFG.gate){
+    var m=document.createElement('meta'); m.name='robots'; m.content='noindex,nofollow'; document.head.appendChild(m);
+    var ok=false; try{ ok = sessionStorage.getItem('yuu-gate')===CFG.gate; }catch(e){}
+    if(!ok){
+      document.documentElement.style.overflow='hidden';
+      var g=document.createElement('div');
+      g.style.cssText='position:fixed;inset:0;z-index:200;background:#9ad4f2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;font-family:inherit;color:#2c4a62';
+      g.innerHTML='<p style="font-weight:900;font-size:17px;text-align:center">試作ページです。合言葉を入力してください</p><input id="gateIn" type="password" autocomplete="off" style="width:min(100%,280px);padding:12px 16px;border-radius:999px;border:3px solid #fff;font-size:16px;font-family:inherit;text-align:center"><button id="gateBtn" style="padding:11px 28px;border-radius:999px;border:3px solid #fff;background:#5fb4e0;color:#fff;font-weight:900;font-size:15px;font-family:inherit;cursor:pointer">ひらく</button><p id="gateMsg" style="min-height:1.4em;font-size:13px"></p>';
+      document.body.appendChild(g);
+      var go=function(){ if($('gateIn').value===CFG.gate){ try{sessionStorage.setItem('yuu-gate',CFG.gate)}catch(e){} g.remove(); document.documentElement.style.overflow=''; } else { $('gateMsg').textContent='合言葉が違います'; } };
+      $('gateBtn').addEventListener('click',go); $('gateIn').addEventListener('keydown',function(e){ if(e.key==='Enter')go(); });
+    }
+  }
+
+  /* 泡(素材: しゃぼん玉) */
+  function addBubbles(root,n){
+    for(var i=0;i<n;i++){
+      var b=document.createElement('span'); b.className='bubble';
+      var s=14+Math.random()*46;
+      b.style.cssText='left:'+(Math.random()*100)+'%;width:'+s+'px;height:'+s+'px;--dx:'+((Math.random()*60-30))+'px;animation-duration:'+(9+Math.random()*10)+'s;animation-delay:'+(-Math.random()*14)+'s';
+      root.appendChild(b);
+    }
+  }
+  addBubbles($('bubbles'),16);
+  var op=$('opening');
+  addBubbles(op,14);
+
+  /* オープニング(タップするまで続く) */
+  var seen=false;
+  try{ seen = sessionStorage.getItem('yuu-opened')==='1'; }catch(e){}
+  function closeOpening(){
+    op.classList.add('gone');
+    try{ sessionStorage.setItem('yuu-opened','1'); }catch(e){}
+    document.body.style.overflow='';
+  }
+  if(seen){ op.classList.add('gone'); }
+  else{ document.body.style.overflow='hidden'; op.addEventListener('click',closeOpening); }
+
+  $('chibi').addEventListener('click',function(e){
+    var p=document.createElement('span'); p.className='pop'; p.textContent='🌼';
+    p.style.left=(e.clientX-10)+'px'; p.style.top=(e.clientY-10)+'px';
+    document.body.appendChild(p); setTimeout(function(){p.remove()},1300);
+  });
+
+  function esc(t){ return String(t==null?'':t); }
+  function isUrl(u){ return /^https?:\/\//.test(u||''); }
+
+  function render(D){
+    /* お知らせ */
+    var nl=$('noticeList'); nl.innerHTML='';
+    var nb=$('noticeBox'); var oldEmpty=document.getElementById('noticeEmpty'); if(oldEmpty) oldEmpty.remove();
+    var notices=(D.notices||[]).slice().sort(function(a,b){return a.date<b.date?1:-1});
+    if(!notices.length){ nl.hidden=true; var p=document.createElement('p'); p.id='noticeEmpty'; p.className='empty'; p.textContent='いまはお知らせはありません'; nb.appendChild(p); }
+    else{ nl.hidden=false; notices.forEach(function(n){
+      var li=document.createElement('li');
+      var t=document.createElement('time'); t.textContent=esc(n.date).replace(/-/g,'.');
+      var s=document.createElement('span'); s.textContent=esc(n.title);
+      li.appendChild(t); li.appendChild(s); nl.appendChild(li);
+    }); }
+
+    /* 今週の配信予定(月曜はじまり・日本時間) */
+    var now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));
+    var dow=(now.getDay()+6)%7;
+    var mon=new Date(now); mon.setHours(0,0,0,0); mon.setDate(now.getDate()-dow);
+    var sun=new Date(mon); sun.setDate(mon.getDate()+6);
+    function md(d){return (d.getMonth()+1)+'/'+d.getDate()}
+    $('weekRange').textContent=md(mon)+'(月) 〜 '+md(sun)+'(日)';
+    var wk=$('week'); wk.innerHTML='';
+    for(var i=0;i<7;i++){
+      var d=new Date(mon); d.setDate(mon.getDate()+i);
+      var row=document.createElement('div'); row.className='day'+(i===dow?' today':'');
+      var nm=document.createElement('div'); nm.className='dname';
+      nm.innerHTML='<b></b><i></i>'; nm.querySelector('b').textContent=DAYS[i]; nm.querySelector('i').textContent=md(d);
+      var items=document.createElement('div'); items.className='items';
+      var list=(D.schedule||[]).filter(function(x){return Number(x.day)===i}).sort(function(a,b){return (a.time||'')<(b.time||'')?-1:1});
+      if(!list.length){ var z=document.createElement('span'); z.className='none'; z.textContent='お休み・未定'; items.appendChild(z); }
+      list.forEach(function(x){
+        var it=document.createElement('div'); it.className='item';
+        var t=document.createElement('span'); t.className='t'; t.textContent=x.time||'';
+        var p=document.createElement('span'); p.className='p'; p.textContent=x.place||'';
+        var n=document.createElement('span'); n.className='n'; n.textContent=x.title||'';
+        if(x.time)it.appendChild(t); if(x.place)it.appendChild(p); if(x.title)it.appendChild(n); items.appendChild(it);
+      });
+      row.appendChild(nm); row.appendChild(items); wk.appendChild(row);
+    }
+
+    /* 衣装 */
+    var outfits=D.outfits||[]; var img=$('outfitImg'); var box=$('outfits'); box.innerHTML=''; box.hidden=true;
+    if(outfits.length){ img.src=outfits[0].img; }
+    if(outfits.length>1){
+      box.hidden=false;
+      outfits.forEach(function(o,i){
+        var b=document.createElement('button'); b.type='button'; b.textContent=o.name||('衣装'+(i+1)); b.setAttribute('aria-pressed',i===0?'true':'false');
+        b.addEventListener('click',function(){
+          img.src=o.img; Array.prototype.forEach.call(box.children,function(c){c.setAttribute('aria-pressed','false')}); b.setAttribute('aria-pressed','true');
+        });
+        box.appendChild(b);
+      });
+    }
+
+    /* プロフィール */
+    var P=D.profile||{}; var dl=$('profDl'); dl.innerHTML='';
+    function addRow(label,val,asTags){
+      if(!val||(Array.isArray(val)&&!val.length)) return;
+      var dt=document.createElement('dt'); dt.textContent=label; var dd=document.createElement('dd');
+      if(asTags){ var w=document.createElement('div'); w.className='tags'; val.forEach(function(v){ var s=document.createElement('span'); s.textContent=v; w.appendChild(s); }); dd.appendChild(w); }
+      else dd.textContent=val;
+      dl.appendChild(dt); dl.appendChild(dd);
+    }
+    addRow('名前',P.name); addRow('活動',P.activities,true); addRow('ゲーム',P.games,true); addRow('タグ',P.tags,true);
+
+    /* リンク */
+    var ll=$('linkList'); ll.innerHTML=''; var watch=null;
+    (D.links||[]).forEach(function(l){
+      if(!isUrl(l.url)) return;
+      if(!watch && /twitch/i.test(l.url)) watch=l.url;
+      var a=document.createElement('a'); a.className='link'; a.href=l.url; a.target='_blank'; a.rel='noopener';
+      var ic=document.createElement('span'); ic.className='ic'; ic.textContent=l.ic||'🔗'; if((l.ic||'').length===1 && /[A-Za-z]/.test(l.ic)){ ic.style.cssText='font-weight:900;font-size:22px;color:var(--ink)'; }
+      var mid=document.createElement('span'); var b=document.createElement('b'); b.textContent=l.title||''; var sm=document.createElement('small'); sm.textContent=l.sub||''; mid.appendChild(b); mid.appendChild(sm);
+      var go=document.createElement('span'); go.className='go'; go.textContent='›';
+      a.appendChild(ic); a.appendChild(mid); a.appendChild(go); ll.appendChild(a);
+    });
+    if(watch) $('watchBtn').href=watch;
+  }
+
+  var cur={}; for(var k in DEF) cur[k]=DEF[k];
+  render(cur);
+
+  /* 更新ページで保存した内容を読み込む */
+  if(CFG.url && CFG.key){
+    try{
+      fetch(CFG.url+'/rest/v1/rpc/yuu_public',{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:'{}'})
+        .then(function(r){return r.ok?r.json():null})
+        .then(function(j){
+          if(!j) return;
+          if(Array.isArray(j.news)) cur.notices=j.news;
+          if(Array.isArray(j.schedule)) cur.schedule=j.schedule;
+          if(Array.isArray(j.outfits)&&j.outfits.length) cur.outfits=j.outfits;
+          if(j.profile&&typeof j.profile==='object') cur.profile=j.profile;
+          if(Array.isArray(j.links)&&j.links.length) cur.links=j.links;
+          render(cur);
+        }).catch(function(){});
+    }catch(e){}
+  }
+
+  /* アプリ化(ホーム画面に追加できるように) */
+  if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){
+    try{ navigator.serviceWorker.register('sw.js').catch(function(){}); }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>一ノ瀬悠 かんたん更新ページ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#9ad4f2">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="悠 更新">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--sky:#9ad4f2;--sky-deep:#5fb4e0;--pale:#eaf6fd;--mist:#d4ecfa;--ink:#2c4a62;--soft:#5f7f96;--font:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic UI',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font);color:var(--ink);font-weight:500;line-height:1.7;background-color:var(--pale);
+ background-image:radial-gradient(circle,rgba(154,212,242,.55) 2.2px,transparent 2.6px);background-size:22px 22px;min-height:100vh;overflow-x:hidden;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.wrap{width:min(100%,560px);margin:0 auto;padding:0 14px}
+header{padding:22px 0 8px;text-align:center}
+header h1{font-size:19px;font-weight:900}
+header p{font-size:12px;color:var(--soft)}
+.card{background:rgba(255,255,255,.92);border:3px solid #fff;border-radius:20px;box-shadow:0 6px 0 rgba(154,212,242,.55);padding:16px 14px;margin-top:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;margin-top:8px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;font-family:inherit;font-weight:900;font-size:13px;padding:8px 14px;border-radius:999px;border:2.5px solid #fff;background:var(--mist);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--sky-deep);color:#fff}
+h2{font-size:16px;font-weight:900;margin-bottom:4px}
+.note{font-size:12px;color:var(--soft);margin-bottom:10px}
+label.f{display:block;font-size:12px;font-weight:900;color:var(--soft);margin:10px 0 3px}
+input,select,textarea{width:100%;min-width:0;max-width:100%;display:block;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--sky);border-radius:12px;padding:9px 11px;-webkit-appearance:none;appearance:none}
+input[type=date],input[type=time]{min-height:44px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep);box-shadow:0 0 0 3px rgba(95,180,224,.25)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px;border-radius:14px;background:var(--pale);margin-top:8px;min-width:0}
+.row .col{display:grid;gap:6px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.two.t{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+
+.btn{font-family:inherit;font-weight:900;font-size:14px;padding:10px 16px;border-radius:999px;border:2.5px solid #fff;background:var(--sky-deep);color:#fff;box-shadow:0 4px 0 rgba(95,180,224,.45);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(95,180,224,.45)}
+.btn.sub{background:#fff;color:var(--ink);border-color:var(--sky);box-shadow:0 4px 0 rgba(154,212,242,.55)}
+.btn.small{padding:6px 12px;font-size:12px}
+.btn.del{background:#fff;color:#c4566b;border-color:#f3c3cc;box-shadow:none}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.day{margin-top:10px;padding:10px;border-radius:14px;background:var(--pale)}
+.day h3{font-size:14px;font-weight:900;color:var(--sky-deep);margin-bottom:2px}
+.day .row{background:#fff}
+.thumb{width:64px;height:96px;object-fit:contain;border-radius:10px;background:var(--mist)}
+.orow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px;border-radius:14px;background:var(--pale);margin-top:8px;min-width:0}
+.orow .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:900;font-size:14px;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;z-index:50}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+#login{margin-top:40px;text-align:center}
+#login input{text-align:center;margin:12px 0}
+.msg{min-height:1.4em;font-size:13px;color:#c4566b;margin-top:6px}
+.empty{color:var(--soft);font-size:13px;text-align:center;padding:10px}
+.pill{display:inline-block;font-size:11px;font-weight:900;color:#fff;background:var(--sky-deep);border-radius:999px;padding:0 10px;margin-left:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>一ノ瀬悠 かんたん更新ページ</h1>
+  <p>ここで変えた内容は、保存するとHPにすぐ反映されます</p>
+</header>
+
+<div id="login" class="card" hidden>
+  <h2>合言葉を入力してください</h2>
+  <p class="note">はじめの1回だけ入力すれば、この端末では次から入力しなくて大丈夫です。</p>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="合言葉">
+  <button class="btn" id="loginBtn" type="button">ひらく</button>
+  <p class="msg" id="loginMsg"></p>
+</div>
+
+<div id="app" hidden>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panel"></div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="../config.js"></script>
+<script src="../data.js"></script>
+<script>
+(function(){
+  var CFG=window.YUU_CONFIG, DEF=window.YUU_DATA;
+  var DAYS=['月','火','水','木','金','土','日'];
+  var PLACES=['Twitch','YouTube','その他'];
+  var S={news:[],schedule:[],outfits:[],profile:{},links:[]};
+  var PASS='', tab='news';
+  function $(id){return document.getElementById(id)}
+  function el(tag,props,kids){var e=document.createElement(tag);for(var k in (props||{})){if(k==='text')e.textContent=props[k];else if(k==='cls')e.className=props[k];else if(k==='on'){for(var ev in props.on)e.addEventListener(ev,props.on[ev]);}else e.setAttribute(k,props[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
+  function toast(t){var x=$('toast');x.textContent=t;x.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){x.classList.remove('show')},2400)}
+  function rpc(fn,body){return fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(body||{})}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){} if(!r.ok) throw new Error((j&&j.message)||('error '+r.status)); return j;});});}
+  function imgSrc(p){return /^(data:|https?:)/.test(p)?p:'../'+p}
+  function csv(a){return (a||[]).join('、')}
+  function unCsv(t){return String(t||'').split(/[、,，\n]/).map(function(x){return x.trim()}).filter(Boolean)}
+
+  function save(key,val,label){
+    return rpc('yuu_save',{p:PASS,k:key,v:val}).then(function(){toast(label+'を保存しました。HPに反映されます')}).catch(function(e){toast(e.message==='auth'?'合言葉が違うようです':'保存できませんでした。通信を確認してもう一度お試しください')});
+  }
+
+  /* ---------- タブ ---------- */
+  var TABS=[['news','お知らせ'],['schedule','配信予定'],['outfits','衣装'],['profile','プロフィール'],['links','リンク']];
+  function drawTabs(){var t=$('tabs');t.innerHTML='';TABS.forEach(function(x){t.appendChild(el('button',{type:'button',role:'tab','aria-selected':String(tab===x[0]),text:x[1],on:{click:function(){tab=x[0];drawTabs();drawPanel()}}}))})}
+  function drawPanel(){var p=$('panel');p.innerHTML='';({news:pNews,schedule:pSchedule,outfits:pOutfits,profile:pProfile,links:pLinks})[tab](p)}
+
+  /* ---------- お知らせ ---------- */
+  function pNews(p){
+    var card=el('div',{cls:'card'});
+    card.appendChild(el('h2',{text:'お知らせ'}));
+    card.appendChild(el('p',{cls:'note',text:'HPの「お知らせ」に出ます。新しい日付ほど上に表示されます。'}));
+    var list=el('div');card.appendChild(list);
+    function draw(){
+      list.innerHTML='';
+      if(!S.news.length) list.appendChild(el('p',{cls:'empty',text:'お知らせはまだありません'}));
+      S.news.forEach(function(n,i){
+        var d=el('input',{type:'date',value:n.date||''});d.addEventListener('input',function(){n.date=d.value});
+        var t=el('input',{type:'text',placeholder:'お知らせの内容',value:n.title||''});t.addEventListener('input',function(){n.title=t.value});
+        var del=el('button',{cls:'btn small del',type:'button',text:'削除',on:{click:function(){S.news.splice(i,1);draw()}}});
+        list.appendChild(el('div',{cls:'row'},[el('div',{cls:'col'},[d,t]),del]));
+      });
+    }
+    draw();
+    card.appendChild(el('div',{cls:'actions'},[
+      el('button',{cls:'btn sub',type:'button',text:'+ 追加する',on:{click:function(){var d=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo'}));var m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);S.news.unshift({date:d.getFullYear()+'-'+m+'-'+dd,title:''});draw()}}}),
+      el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){save('news',S.news.filter(function(n){return n.title&&n.date}),'お知らせ')}}})
+    ]));
+    p.appendChild(card);
+  }
+
+  /* ---------- 配信予定 ---------- */
+  function pSchedule(p){
+    var card=el('div',{cls:'card'});
+    card.appendChild(el('h2',{text:'今週の配信予定'}));
+    card.appendChild(el('p',{cls:'note',text:'曜日ごとに登録します。毎週くり返し表示されるので、変わるときだけ直してください。予定のない曜日は「お休み・未定」と表示されます。'}));
+    var box=el('div');card.appendChild(box);
+    function draw(){
+      box.innerHTML='';
+      DAYS.forEach(function(name,di){
+        var day=el('div',{cls:'day'},[el('h3',{text:name+'曜日'})]);
+        S.schedule.forEach(function(x,idx){
+          if(Number(x.day)!==di) return;
+          var tm=el('select');var slots=[];for(var h=0;h<24;h++){['00','15','30','45'].forEach(function(m){slots.push(('0'+h).slice(-2)+':'+m)})}if(x.time&&slots.indexOf(x.time)<0)slots.push(x.time);slots.sort();slots.forEach(function(v){var op=el('option',{value:v,text:v});if(v===(x.time||'21:00'))op.selected=true;tm.appendChild(op)});if(!x.time)x.time='21:00';tm.addEventListener('change',function(){x.time=tm.value});
+          var pl=el('select');PLACES.forEach(function(o){var op=el('option',{value:o,text:o});if(x.place===o)op.selected=true;pl.appendChild(op)});
+          if(!x.place){x.place=PLACES[0]}
+          pl.addEventListener('change',function(){x.place=pl.value});
+          var ti=el('input',{type:'text',placeholder:'内容(例:雑談、VALORANT、歌枠)',value:x.title||''});ti.addEventListener('input',function(){x.title=ti.value});
+          var del=el('button',{cls:'btn small del',type:'button',text:'削除',on:{click:function(){S.schedule.splice(idx,1);draw()}}});
+          day.appendChild(el('div',{cls:'row'},[el('div',{cls:'col'},[el('div',{cls:'two t'},[tm,pl]),ti]),del]));
+        });
+        day.appendChild(el('div',{cls:'actions',style:'margin-top:8px'},[el('button',{cls:'btn small sub',type:'button',text:'+ '+name+'曜日に追加',on:{click:function(){S.schedule.push({day:di,time:'21:00',place:'Twitch',title:''});draw()}}})]));
+        box.appendChild(day);
+      });
+    }
+    draw();
+    card.appendChild(el('div',{cls:'actions'},[el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){save('schedule',S.schedule.filter(function(x){return x.time||x.title}),'配信予定')}}})]));
+    p.appendChild(card);
+  }
+
+  /* ---------- 衣装 ---------- */
+  function resizeToDataUrl(file,cb){
+    var fr=new FileReader();
+    fr.onload=function(){var im=new Image();im.onload=function(){var max=900,w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/webp',.88);if(u.indexOf('image/webp')<0)u=c.toDataURL('image/png');cb(u)};im.onerror=function(){toast('画像を読み込めませんでした')};im.src=fr.result};
+    fr.readAsDataURL(file);
+  }
+  function pOutfits(p){
+    var card=el('div',{cls:'card'});
+    card.appendChild(el('h2',{text:'衣装(立ち絵)'}));
+    card.appendChild(el('p',{cls:'note',text:'プロフィールの立ち絵になります。背景が透明な画像(PNG)がおすすめです。一番上の衣装が最初に表示され、2着以上あるとHPに切りかえボタンが出ます。'}));
+    var list=el('div');card.appendChild(list);
+    function draw(){
+      list.innerHTML='';
+      if(!S.outfits.length) list.appendChild(el('p',{cls:'empty',text:'衣装がありません。追加してください'}));
+      S.outfits.forEach(function(o,i){
+        var nm=el('input',{type:'text',placeholder:'衣装の名前(例:新衣装)',value:o.name||''});nm.addEventListener('input',function(){o.name=nm.value});
+        var btns=el('div',{cls:'btns'},[
+          el('button',{cls:'btn small sub',type:'button',text:'↑',on:{click:function(){if(i>0){var t=S.outfits[i-1];S.outfits[i-1]=o;S.outfits[i]=t;draw()}}}}),
+          el('button',{cls:'btn small sub',type:'button',text:'↓',on:{click:function(){if(i<S.outfits.length-1){var t=S.outfits[i+1];S.outfits[i+1]=o;S.outfits[i]=t;draw()}}}}),
+          el('button',{cls:'btn small sub',type:'button',text:'画像を変える',on:{click:function(){pick(function(u){o.img=u;draw()})}}}),
+          el('button',{cls:'btn small del',type:'button',text:'削除',on:{click:function(){S.outfits.splice(i,1);draw()}}})
+        ]);
+        list.appendChild(el('div',{cls:'orow'},[el('img',{cls:'thumb',src:imgSrc(o.img),alt:''}),el('div',{},[nm,btns])]));
+      });
+    }
+    function pick(cb){var f=el('input',{type:'file',accept:'image/*',style:'display:none'});f.addEventListener('change',function(){if(f.files[0])resizeToDataUrl(f.files[0],cb)});document.body.appendChild(f);f.click();setTimeout(function(){f.remove()},60000)}
+    draw();
+    card.appendChild(el('div',{cls:'actions'},[
+      el('button',{cls:'btn sub',type:'button',text:'+ 衣装を追加する',on:{click:function(){pick(function(u){S.outfits.push({name:'新しい衣装',img:u});draw()})}}}),
+      el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){if(!S.outfits.length){toast('衣装を1着以上残してください');return}save('outfits',S.outfits,'衣装')}}})
+    ]));
+    p.appendChild(card);
+  }
+
+  /* ---------- プロフィール ---------- */
+  function pProfile(p){
+    var P=S.profile;var card=el('div',{cls:'card'});
+    card.appendChild(el('h2',{text:'プロフィール'}));
+    card.appendChild(el('p',{cls:'note',text:'複数入れる項目は「、」で区切ってください。'}));
+    var f={};
+    [['name','名前','text'],['activities','活動(例:VTuber、ゲーム配信)','csv'],['games','ゲーム','csv'],['tags','ハッシュタグ','csv']].forEach(function(x){
+      card.appendChild(el('label',{cls:'f',text:x[1]}));
+      var i=el('input',{type:'text',value:x[2]==='csv'?csv(P[x[0]]):(P[x[0]]||'')});f[x[0]]=i;card.appendChild(i);
+    });
+    card.appendChild(el('div',{cls:'actions'},[el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){
+      var v={name:f.name.value.trim(),activities:unCsv(f.activities.value),games:unCsv(f.games.value),tags:unCsv(f.tags.value)};S.profile=v;save('profile',v,'プロフィール')}}})]));
+    p.appendChild(card);
+  }
+
+  /* ---------- リンク ---------- */
+  function pLinks(p){
+    var card=el('div',{cls:'card'});
+    card.appendChild(el('h2',{text:'リンク'}));
+    card.appendChild(el('p',{cls:'note',text:'HPの「リンク」に上から順に出ます。URLは https:// から入力してください。TwitchのURLは、HP上部の「配信を見にいく」ボタンにも使われます。'}));
+    var list=el('div');card.appendChild(list);
+    function draw(){
+      list.innerHTML='';
+      S.links.forEach(function(l,i){
+        function inp(k,ph){var x=el('input',{type:'text',placeholder:ph,value:l[k]||''});x.addEventListener('input',function(){l[k]=x.value});return x}
+        var del=el('button',{cls:'btn small del',type:'button',text:'削除',on:{click:function(){S.links.splice(i,1);draw()}}});
+        list.appendChild(el('div',{cls:'row'},[el('div',{cls:'col'},[el('div',{cls:'two'},[inp('ic','アイコン(絵文字)'),inp('title','名前')]),inp('sub','ひとこと説明'),inp('url','https://...')]),del]));
+      });
+    }
+    draw();
+    card.appendChild(el('div',{cls:'actions'},[
+      el('button',{cls:'btn sub',type:'button',text:'+ 追加する',on:{click:function(){S.links.push({ic:'🔗',title:'',sub:'',url:''});draw()}}}),
+      el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){var v=S.links.filter(function(l){return l.title&&/^https?:\/\//.test(l.url)});if(v.length!==S.links.length){toast('名前とURL(https://から)が入っていないリンクは保存されません')}save('links',v,'リンク')}}})
+    ]));
+    p.appendChild(card);
+  }
+
+  /* ---------- 起動 ---------- */
+  function load(){
+    S={news:(DEF.notices||[]).slice(),schedule:(DEF.schedule||[]).slice(),outfits:(DEF.outfits||[]).slice(),profile:JSON.parse(JSON.stringify(DEF.profile||{})),links:JSON.parse(JSON.stringify(DEF.links||[]))};
+    return rpc('yuu_public',{}).then(function(j){
+      if(!j)return;
+      if(Array.isArray(j.news))S.news=j.news; if(Array.isArray(j.schedule))S.schedule=j.schedule;
+      if(Array.isArray(j.outfits)&&j.outfits.length)S.outfits=j.outfits; if(j.profile)S.profile=j.profile; if(Array.isArray(j.links)&&j.links.length)S.links=j.links;
+    }).catch(function(){});
+  }
+  function enter(){$('login').hidden=true;$('app').hidden=false;load().then(function(){drawTabs();drawPanel()})}
+  function tryLogin(pw,silent){
+    return rpc('yuu_chk',{p:pw}).then(function(ok){
+      if(ok===true){PASS=pw;try{localStorage.setItem('yuu-admin-pass',pw)}catch(e){}enter();return true}
+      if(!silent)$('loginMsg').textContent='合言葉が違います';
+      try{localStorage.removeItem('yuu-admin-pass')}catch(e){} $('login').hidden=false;return false;
+    }).catch(function(){ if(!silent)$('loginMsg').textContent='通信できませんでした。もう一度お試しください'; $('login').hidden=false; });
+  }
+  $('loginBtn').addEventListener('click',function(){tryLogin($('pw').value,false)});
+  $('pw').addEventListener('keydown',function(e){if(e.key==='Enter')tryLogin($('pw').value,false)});
+  var saved='';try{saved=localStorage.getItem('yuu-admin-pass')||''}catch(e){}
+  if(saved)tryLogin(saved,true);else $('login').hidden=false;
+  if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('../sw.js').catch(function(){})}catch(e){}}
+})();
+</script>
+</body>
+</html>
