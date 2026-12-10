@@ -43,6 +43,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
 .btn.sub{background:#fff;color:var(--ink);border-color:var(--sky);box-shadow:0 4px 0 rgba(154,212,242,.55)}
 .btn.small{padding:6px 12px;font-size:12px}
 .xbox{margin-top:18px;padding-top:14px;border-top:2.5px dashed var(--sky)}.xbox h3{margin:0 0 6px;font-size:15px}.xbox textarea{width:100%;min-width:0;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border-radius:14px;border:2.5px solid var(--sky);background:#fff;resize:vertical;appearance:none}
+.seg{display:flex;gap:6px;margin:0 0 8px}.seg button{font-family:inherit;font-weight:900;font-size:13px;padding:7px 18px;border-radius:999px;border:2.5px solid var(--sky);background:#fff;color:var(--ink);cursor:pointer}.seg button[aria-pressed="true"]{background:var(--sky-deep);color:#fff;border-color:#fff}.xpv{display:block;width:100%;height:auto;border-radius:14px;border:2.5px solid var(--sky);margin:0 0 8px;box-sizing:border-box}
 .btn.del{background:#fff;color:#c4566b;border-color:#f3c3cc;box-shadow:none}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .day{margin-top:10px;padding:10px;border-radius:14px;background:var(--pale)}
@@ -158,25 +159,95 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
     }
     draw();
     card.appendChild(el('div',{cls:'actions'},[el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){save('schedule',S.schedule.filter(function(x){return x.time||x.title}),'配信予定')}}})]));
-    /* Xに投稿する文章 */
+    /* Xに投稿する(文字 / 画像) */
     var xbox=el('div',{cls:'xbox'});
     xbox.appendChild(el('h3',{text:'Xに投稿する'}));
-    xbox.appendChild(el('p',{cls:'note',text:'配信予定から投稿用の文章をつくります。投稿の前に直せます。'}));
+    var mode='text';
+    var mT=el('button',{type:'button',text:'文字','aria-pressed':'true'}),mI=el('button',{type:'button',text:'画像','aria-pressed':'false'});
+    var seg=el('div',{cls:'seg'},[mT,mI]);
+    xbox.appendChild(seg);
+    xbox.appendChild(el('p',{cls:'note',text:'配信予定から投稿用の文章や画像をつくります。投稿の前に直せます。'}));
     var xta=el('textarea',{rows:'8'});
-    var xmake=el('button',{cls:'btn small sub',type:'button',text:'文章をつくる',on:{click:function(){xta.value=makeX()}}});
-    var xopen=el('button',{cls:'btn small',type:'button',text:'Xに投稿',on:{click:function(){if(!xta.value)xta.value=makeX();window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(xta.value),'_blank','noopener')}}});
-    var xcopy=el('button',{cls:'btn small sub',type:'button',text:'コピー',on:{click:function(){if(!xta.value)xta.value=makeX();try{navigator.clipboard.writeText(xta.value);xcopy.textContent='コピーしました'}catch(e){xta.select()}setTimeout(function(){xcopy.textContent='コピー'},1500)}}});
-    function makeX(){
-      var lines=['【今週の配信予定】'];
-      var rows=S.schedule.filter(function(x){return x.time||x.title}).slice().sort(function(a,b){return (Number(a.day)-Number(b.day))||String(a.time||'').localeCompare(String(b.time||''))});
+    var pv=el('img',{cls:'xpv',alt:'配信予定の画像'});pv.hidden=true;
+    var acts=el('div',{cls:'actions',style:'margin-top:8px'});
+    function rowsOf(){return S.schedule.filter(function(x){return x.time||x.title}).slice().sort(function(a,b){return (Number(a.day)-Number(b.day))||String(a.time||'').localeCompare(String(b.time||''))})}
+    function tagsOf(){var t=(S.profile&&S.profile.tags)||[];return t.length?t.join(' '):''}
+    function makeText(){
+      var lines=['【今週の配信予定】'];var rows=rowsOf();
       if(!rows.length)lines.push('いまのところ未定です');
       rows.forEach(function(x){lines.push(DAYS[Number(x.day)]+' '+(x.time||'')+' '+(x.place||'')+(x.title?' '+x.title:''))});
-      lines.push('');lines.push(location.origin+'/');
-      var tags=(S.profile&&S.profile.tags)||[];if(tags.length)lines.push(tags.join(' '));
+      lines.push('');lines.push(location.origin+'/');if(tagsOf())lines.push(tagsOf());
       return lines.join('\n');
     }
-    xbox.appendChild(xta);
-    xbox.appendChild(el('div',{cls:'actions',style:'margin-top:8px'},[xmake,xopen,xcopy]));
+    function makeCaption(){var l=['今週の配信予定です!','',location.origin+'/'];if(tagsOf())l.push(tagsOf());return l.join('\n')}
+    function loadImg(src){return new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=src})}
+    function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+    function fit(c,t,max){if(c.measureText(t).width<=max)return t;while(t.length>1&&c.measureText(t+'…').width>max)t=t.slice(0,-1);return t+'…'}
+    function makeImage(){
+      var F="'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN','Yu Gothic UI',sans-serif";
+      var ld=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('900 30px "Zen Maru Gothic"'),document.fonts.load('700 30px "Zen Maru Gothic"')]).catch(function(){}):Promise.resolve();
+      return Promise.all([ld,loadImg('../img/chibi.webp'),loadImg('../img/bubble.webp')]).then(function(r){
+        var chibi=r[1],bub=r[2],W=1200,H=675,cv=document.createElement('canvas');cv.width=W;cv.height=H;var c=cv.getContext('2d');
+        c.fillStyle='#eaf6fd';c.fillRect(0,0,W,H);
+        c.fillStyle='rgba(154,212,242,.35)';for(var y=14;y<H;y+=36)for(var x=((y/36)%2?32:14);x<W;x+=36){c.beginPath();c.arc(x,y,3,0,7);c.fill()}
+        if(bub){c.globalAlpha=.9;c.drawImage(bub,1010,30,110,110);c.drawImage(bub,1090,560,70,70);c.drawImage(bub,40,590,60,60);c.globalAlpha=1}
+        rr(c,36,30,780,615,34);c.fillStyle='#fff';c.fill();c.lineWidth=6;c.strokeStyle='#9ad4f2';c.stroke();
+        if(chibi){var ch=560,cw=chibi.width*ch/chibi.height;c.drawImage(chibi,W-cw-8,H-ch-14,cw,ch)}
+        c.fillStyle='#4a6a80';c.textBaseline='middle';c.font='900 44px '+F;c.fillText('今週の配信予定',76,92);
+        c.font='700 26px '+F;c.fillStyle='#5fb4e0';var nm=(S.profile&&S.profile.name)||'';nm=String(nm).replace(/\s*[((].*$/,'');c.fillText(nm,470,96);
+        var top=136,rh=67;
+        for(var d=0;d<7;d++){
+          var ys=top+d*rh,list=S.schedule.filter(function(z){return Number(z.day)===d&&(z.time||z.title)}).sort(function(a,b){return String(a.time||'').localeCompare(String(b.time||''))});
+          rr(c,64,ys+4,724,rh-8,22);c.fillStyle=list.length?'#eaf6fd':'#f6fafc';c.fill();
+          rr(c,76,ys+12,54,rh-24,16);c.fillStyle=list.length?'#5fb4e0':'#cfe6f3';c.fill();
+          c.fillStyle='#fff';c.font='900 30px '+F;c.textAlign='center';c.fillText(DAYS[d],103,ys+rh/2+1);c.textAlign='left';
+          if(!list.length){c.fillStyle='#9bb3c2';c.font='700 26px '+F;c.fillText('お休み・未定',150,ys+rh/2+1);continue}
+          var x=150;
+          list.slice(0,2).forEach(function(z,i){
+            var t=(z.time||'')+' '+(z.place||'')+(z.title?' '+z.title:'');
+            c.fillStyle='#4a6a80';c.font=(list.length>1?'900 23px ':'900 26px ')+F;
+            var one=list.length>1?312:610;
+            c.fillText(fit(c,t,one),x,ys+rh/2+1);x+=one+10;
+          });
+        }
+        c.font='700 22px '+F;c.fillStyle='#5fb4e0';c.textAlign='left';c.fillText(location.host,76,626);
+        return cv;
+      });
+    }
+    function toBlob(cv){return new Promise(function(ok){cv.toBlob(ok,'image/png')})}
+    var curCv=null;
+    function drawImg(){return makeImage().then(function(cv){curCv=cv;pv.src=cv.toDataURL('image/png');pv.hidden=false})}
+    function tweet(t){window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(t),'_blank','noopener')}
+    function btn(label,cls,fn){return el('button',{cls:'btn small '+cls,type:'button',text:label,on:{click:fn}})}
+    function copyText(b){if(!xta.value)xta.value=(mode==='text'?makeText():makeCaption());try{navigator.clipboard.writeText(xta.value);b.textContent='コピーしました'}catch(e){xta.select()}setTimeout(function(){b.textContent='文章をコピー'},1500)}
+    function saveImg(){
+      (curCv?Promise.resolve():drawImg()).then(function(){return toBlob(curCv)}).then(function(bl){
+        var f=new File([bl],'haishin-yotei.png',{type:'image/png'});
+        if(navigator.canShare&&navigator.canShare({files:[f]})){return navigator.share({files:[f],text:xta.value||makeCaption()}).catch(function(){})}
+        var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='haishin-yotei.png';document.body.appendChild(a);a.click();a.remove();toast('画像を保存しました。Xの投稿に添付してください');
+      });
+    }
+    function render(){
+      mT.setAttribute('aria-pressed',mode==='text');mI.setAttribute('aria-pressed',mode==='image');
+      acts.innerHTML='';xnote.hidden=(mode==='text');
+      if(mode==='text'){
+        pv.hidden=true;xta.value=makeText();
+        acts.appendChild(btn('文章をつくりなおす','sub',function(){xta.value=makeText()}));
+        acts.appendChild(btn('Xに投稿','',function(){if(!xta.value)xta.value=makeText();tweet(xta.value)}));
+        var cp=btn('文章をコピー','sub',function(){copyText(cp)});acts.appendChild(cp);
+      }else{
+        xta.value=makeCaption();drawImg();
+        acts.appendChild(btn('画像をつくりなおす','sub',function(){drawImg()}));
+        acts.appendChild(btn('画像を保存・共有','',saveImg));
+        acts.appendChild(btn('Xを開く','sub',function(){tweet(xta.value||makeCaption())}));
+        var cp2=btn('文章をコピー','sub',function(){copyText(cp2)});acts.appendChild(cp2);
+      }
+    }
+    mT.addEventListener('click',function(){mode='text';render()});
+    mI.addEventListener('click',function(){mode='image';render()});
+    xbox.appendChild(pv);xbox.appendChild(xta);xbox.appendChild(acts);
+    var xnote=el('p',{cls:'note',id:'xnote',text:'画像のときは、先に「画像を保存・共有」で画像をXに渡すか保存して、Xの投稿に添付してください。'});xbox.appendChild(xnote);
+    render();
     card.appendChild(xbox);
     p.appendChild(card);
   }
