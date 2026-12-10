@@ -42,6 +42,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
 .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(95,180,224,.45)}
 .btn.sub{background:#fff;color:var(--ink);border-color:var(--sky);box-shadow:0 4px 0 rgba(154,212,242,.55)}
 .btn.small{padding:6px 12px;font-size:12px}
+.xbox{margin-top:18px;padding-top:14px;border-top:2.5px dashed var(--sky)}.xbox h3{margin:0 0 6px;font-size:15px}.xbox textarea{width:100%;min-width:0;box-sizing:border-box;font-family:inherit;font-size:14px;padding:10px 12px;border-radius:14px;border:2.5px solid var(--sky);background:#fff;resize:vertical;appearance:none}
 .btn.del{background:#fff;color:#c4566b;border-color:#f3c3cc;box-shadow:none}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .day{margin-top:10px;padding:10px;border-radius:14px;background:var(--pale)}
@@ -157,6 +158,26 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
     }
     draw();
     card.appendChild(el('div',{cls:'actions'},[el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){save('schedule',S.schedule.filter(function(x){return x.time||x.title}),'配信予定')}}})]));
+    /* Xに投稿する文章 */
+    var xbox=el('div',{cls:'xbox'});
+    xbox.appendChild(el('h3',{text:'Xに投稿する'}));
+    xbox.appendChild(el('p',{cls:'note',text:'配信予定から投稿用の文章をつくります。投稿の前に直せます。'}));
+    var xta=el('textarea',{rows:'8'});
+    var xmake=el('button',{cls:'btn small sub',type:'button',text:'文章をつくる',on:{click:function(){xta.value=makeX()}}});
+    var xopen=el('button',{cls:'btn small',type:'button',text:'Xに投稿',on:{click:function(){if(!xta.value)xta.value=makeX();window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(xta.value),'_blank','noopener')}}});
+    var xcopy=el('button',{cls:'btn small sub',type:'button',text:'コピー',on:{click:function(){if(!xta.value)xta.value=makeX();try{navigator.clipboard.writeText(xta.value);xcopy.textContent='コピーしました'}catch(e){xta.select()}setTimeout(function(){xcopy.textContent='コピー'},1500)}}});
+    function makeX(){
+      var lines=['【今週の配信予定】'];
+      var rows=S.schedule.filter(function(x){return x.time||x.title}).slice().sort(function(a,b){return (Number(a.day)-Number(b.day))||String(a.time||'').localeCompare(String(b.time||''))});
+      if(!rows.length)lines.push('いまのところ未定です');
+      rows.forEach(function(x){lines.push(DAYS[Number(x.day)]+' '+(x.time||'')+' '+(x.place||'')+(x.title?' '+x.title:''))});
+      lines.push('');lines.push(location.origin+'/');
+      var tags=(S.profile&&S.profile.tags)||[];if(tags.length)lines.push(tags.join(' '));
+      return lines.join('\n');
+    }
+    xbox.appendChild(xta);
+    xbox.appendChild(el('div',{cls:'actions',style:'margin-top:8px'},[xmake,xopen,xcopy]));
+    card.appendChild(xbox);
     p.appendChild(card);
   }
 
