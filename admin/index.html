@@ -50,6 +50,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
 .day h3{font-size:14px;font-weight:900;color:var(--sky-deep);margin-bottom:2px}
 .day .row{background:#fff}
 .thumb{width:64px;height:96px;object-fit:contain;border-radius:10px;background:var(--mist)}
+.athumb{width:64px;height:64px;object-fit:cover;border-radius:10px;background:var(--mist)}
 .orow{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:10px;border-radius:14px;background:var(--pale);margin-top:8px;min-width:0}
 .orow .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#fff;border-radius:999px;padding:10px 20px;font-weight:900;font-size:14px;transition:.3s;pointer-events:none;max-width:90vw;text-align:center;z-index:50}
@@ -90,7 +91,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
   var CFG=window.YUU_CONFIG, DEF=window.YUU_DATA;
   var DAYS=['月','火','水','木','金','土','日'];
   var PLACES=['Twitch','YouTube','その他'];
-  var S={news:[],schedule:[],outfits:[],profile:{},links:[]};
+  var S={news:[],schedule:[],outfits:[],album:[],profile:{},links:[]};
   var PASS='', tab='news';
   function $(id){return document.getElementById(id)}
   function el(tag,props,kids){var e=document.createElement(tag);for(var k in (props||{})){if(k==='text')e.textContent=props[k];else if(k==='cls')e.className=props[k];else if(k==='on'){for(var ev in props.on)e.addEventListener(ev,props.on[ev]);}else e.setAttribute(k,props[k]);}(kids||[]).forEach(function(c){if(c)e.appendChild(c)});return e}
@@ -105,9 +106,9 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
   }
 
   /* ---------- タブ ---------- */
-  var TABS=[['news','お知らせ'],['schedule','配信予定'],['outfits','衣装'],['profile','プロフィール'],['links','リンク']];
+  var TABS=[['news','お知らせ'],['schedule','配信予定'],['outfits','衣装'],['album','アルバム'],['profile','プロフィール'],['links','リンク']];
   function drawTabs(){var t=$('tabs');t.innerHTML='';TABS.forEach(function(x){t.appendChild(el('button',{type:'button',role:'tab','aria-selected':String(tab===x[0]),text:x[1],on:{click:function(){tab=x[0];drawTabs();drawPanel()}}}))})}
-  function drawPanel(){var p=$('panel');p.innerHTML='';({news:pNews,schedule:pSchedule,outfits:pOutfits,profile:pProfile,links:pLinks})[tab](p)}
+  function drawPanel(){var p=$('panel');p.innerHTML='';({news:pNews,schedule:pSchedule,outfits:pOutfits,album:pAlbum,profile:pProfile,links:pLinks})[tab](p)}
 
   /* ---------- お知らせ ---------- */
   function pNews(p){
@@ -258,6 +259,57 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
     fr.onload=function(){var im=new Image();im.onload=function(){var max=900,w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/webp',.88);if(u.indexOf('image/webp')<0)u=c.toDataURL('image/png');cb(u)};im.onerror=function(){toast('画像を読み込めませんでした')};im.src=fr.result};
     fr.readAsDataURL(file);
   }
+  /* ---------- アルバム ---------- */
+  var ALBUM_MAX=10;
+  function resizeAlbum(file,cb){
+    var fr=new FileReader();
+    fr.onload=function(){var im=new Image();im.onload=function(){var max=900,w=im.width,h=im.height,s=Math.min(1,max/Math.max(w,h));var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);var u=c.toDataURL('image/webp',.78);if(u.indexOf('image/webp')<0)u=c.toDataURL('image/jpeg',.8);cb(u)};im.onerror=function(){toast('画像を読み込めませんでした')};im.src=fr.result};
+    fr.readAsDataURL(file);
+  }
+  function pAlbum(p){
+    var card=el('div',{cls:'card'});
+    card.appendChild(el('h2',{text:'アルバム'}));
+    card.appendChild(el('p',{cls:'note',text:'スクショやイラストを最大'+ALBUM_MAX+'枚まで入れられます。上から順に並びます。'}));
+    var list=el('div');card.appendChild(list);
+    var add=el('button',{cls:'btn sub',type:'button'});
+    function draw(){
+      list.innerHTML='';
+      if(!S.album.length) list.appendChild(el('p',{cls:'empty',text:'まだ写真がありません。追加してください'}));
+      S.album.forEach(function(o,i){
+        var nm=el('input',{type:'text',placeholder:'タイトル(例:初配信の記念)',value:o.title||'',maxlength:'30'});nm.addEventListener('input',function(){o.title=nm.value});
+        var btns=el('div',{cls:'btns'},[
+          el('button',{cls:'btn small sub',type:'button',text:'↑',on:{click:function(){if(i>0){var t=S.album[i-1];S.album[i-1]=o;S.album[i]=t;draw()}}}}),
+          el('button',{cls:'btn small sub',type:'button',text:'↓',on:{click:function(){if(i<S.album.length-1){var t=S.album[i+1];S.album[i+1]=o;S.album[i]=t;draw()}}}}),
+          el('button',{cls:'btn small sub',type:'button',text:'画像を変える',on:{click:function(){pick(false,function(us){o.img=us[0];draw()})}}}),
+          el('button',{cls:'btn small del',type:'button',text:'削除',on:{click:function(){S.album.splice(i,1);draw()}}})
+        ]);
+        list.appendChild(el('div',{cls:'orow'},[el('img',{cls:'athumb',src:o.img,alt:''}),el('div',{},[nm,btns])]));
+      });
+      add.textContent='+ 写真を追加する('+S.album.length+'/'+ALBUM_MAX+')';
+      add.disabled=S.album.length>=ALBUM_MAX;add.style.opacity=add.disabled?'.5':'1';
+    }
+    function pick(multi,cb){
+      var f=el('input',{type:'file',accept:'image/*',style:'display:none'});if(multi)f.multiple=true;
+      f.addEventListener('change',function(){
+        var fs=Array.prototype.slice.call(f.files||[]);if(!fs.length)return;
+        var out=[],n=fs.length;fs.forEach(function(file,k){resizeAlbum(file,function(u){out[k]=u;if(--n===0)cb(out.filter(Boolean))})});
+      });
+      document.body.appendChild(f);f.click();setTimeout(function(){f.remove()},60000);
+    }
+    add.addEventListener('click',function(){
+      var room=ALBUM_MAX-S.album.length;if(room<=0){toast('写真は'+ALBUM_MAX+'枚までです');return}
+      pick(true,function(us){
+        if(us.length>room){toast(ALBUM_MAX+'枚まで入れられるので、'+room+'枚だけ追加しました');us=us.slice(0,room)}
+        us.forEach(function(u){S.album.push({title:'',img:u})});draw();
+      });
+    });
+    draw();
+    card.appendChild(el('div',{cls:'actions'},[add,
+      el('button',{cls:'btn',type:'button',text:'保存してHPに反映',on:{click:function(){save('album',S.album.filter(function(x){return x.img}).slice(0,ALBUM_MAX).map(function(x){return {title:(x.title||'').trim(),img:x.img}}),'アルバム')}}})
+    ]));
+    p.appendChild(card);
+  }
+
   function pOutfits(p){
     var card=el('div',{cls:'card'});
     card.appendChild(el('h2',{text:'衣装(立ち絵)'}));
@@ -325,11 +377,11 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
 
   /* ---------- 起動 ---------- */
   function load(){
-    S={news:(DEF.notices||[]).slice(),schedule:(DEF.schedule||[]).slice(),outfits:(DEF.outfits||[]).slice(),profile:JSON.parse(JSON.stringify(DEF.profile||{})),links:JSON.parse(JSON.stringify(DEF.links||[]))};
+    S={news:(DEF.notices||[]).slice(),schedule:(DEF.schedule||[]).slice(),outfits:(DEF.outfits||[]).slice(),album:[],profile:JSON.parse(JSON.stringify(DEF.profile||{})),links:JSON.parse(JSON.stringify(DEF.links||[]))};
     return rpc('yuu_public',{}).then(function(j){
       if(!j)return;
       if(Array.isArray(j.news))S.news=j.news; if(Array.isArray(j.schedule))S.schedule=j.schedule;
-      if(Array.isArray(j.outfits)&&j.outfits.length)S.outfits=j.outfits; if(j.profile)S.profile=j.profile; if(Array.isArray(j.links)&&j.links.length)S.links=j.links;
+      if(Array.isArray(j.outfits)&&j.outfits.length)S.outfits=j.outfits; if(Array.isArray(j.album))S.album=j.album; if(j.profile)S.profile=j.profile; if(Array.isArray(j.links)&&j.links.length)S.links=j.links;
     }).catch(function(){});
   }
   function enter(){$('login').hidden=true;$('app').hidden=false;load().then(function(){drawTabs();drawPanel()})}

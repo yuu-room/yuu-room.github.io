@@ -102,6 +102,24 @@ h2 .en{display:block;font-size:11px;letter-spacing:.3em;color:var(--sky-deep);fo
 h2::before{content:"🌼";display:block;font-size:18px;margin-bottom:2px}
 .lead{margin-top:6px;text-align:center;color:var(--ink-soft);font-size:13px}
 
+/* アルバム */
+.album{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.album button{display:block;width:100%;padding:0;border:3px solid #fff;border-radius:18px;background:var(--sky-pale);box-shadow:0 5px 0 rgba(154,212,242,.55);overflow:hidden;cursor:pointer;font-family:inherit;color:var(--ink);text-align:left}
+.album button:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(154,212,242,.55)}
+.album .ph{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:var(--sky-pale)}
+.album .ttl{display:block;padding:8px 10px 10px;font-size:13px;font-weight:900;line-height:1.4;overflow-wrap:anywhere;word-break:keep-all;background:#fff}
+.lb{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(40,60,80,.82);padding:56px 12px 24px}
+.lb[hidden]{display:none}
+.lb-f{margin:0;max-width:100%;min-width:0;text-align:center}
+.lb-f img{display:block;max-width:100%;max-height:68vh;margin:0 auto;border-radius:16px;border:4px solid #fff;background:#fff}
+.lb-f figcaption{margin-top:12px;color:#fff;font-size:15px;font-weight:900;overflow-wrap:anywhere;word-break:keep-all}
+.lb-c{margin-top:4px;color:#cfe6f3;font-size:12px}
+.lb-x,.lb-n{position:absolute;border:3px solid #fff;background:var(--sky-deep);color:#fff;border-radius:999px;font-family:inherit;font-weight:900;cursor:pointer}
+.lb-x{top:12px;right:12px;width:42px;height:42px;font-size:22px;line-height:1}
+.lb-n{top:50%;width:40px;height:40px;margin-top:-20px;font-size:24px;line-height:1;padding:0}
+.lb-prev{left:6px}.lb-next{right:6px}
+.lb-n[hidden]{display:none}
+
 /* お知らせ */
 .notice-list{list-style:none;margin-top:16px;display:grid;gap:10px}
 .notice-list li{display:flex;gap:12px;align-items:baseline;padding:12px 14px;border-radius:16px;background:var(--sky-pale);min-width:0}
@@ -221,6 +239,14 @@ details.credit li{overflow-wrap:anywhere}
     </div>
   </section>
 
+  <section id="album">
+    <div class="card">
+      <h2>アルバム<span class="en">ALBUM</span></h2>
+      <div class="album" id="albumGrid"></div>
+      <p class="empty" id="albumEmpty">ただいま準備中です</p>
+    </div>
+  </section>
+
   <section id="links">
     <div class="card">
       <h2>リンク<span class="en">LINKS</span></h2>
@@ -229,6 +255,13 @@ details.credit li{overflow-wrap:anywhere}
   </section>
 
 </main>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="写真">
+  <button class="lb-x" id="lbX" type="button" aria-label="閉じる">×</button>
+  <button class="lb-n lb-prev" id="lbPrev" type="button" aria-label="前の写真">‹</button>
+  <figure class="lb-f"><img id="lbImg" alt=""><figcaption id="lbCap"></figcaption><div class="lb-c" id="lbCnt"></div></figure>
+  <button class="lb-n lb-next" id="lbNext" type="button" aria-label="次の写真">›</button>
+</div>
 
 <footer>
   <div class="wrap">
@@ -301,6 +334,14 @@ details.credit li{overflow-wrap:anywhere}
   function esc(t){ return String(t==null?'':t); }
   function isUrl(u){ return /^https?:\/\//.test(u||''); }
 
+  var lbList=[],lbI=0;
+  function openLb(list,i){lbList=list;lbI=i;showLb();$('lb').hidden=false;document.body.style.overflow='hidden';$('lbX').focus()}
+  function closeLb(){$('lb').hidden=true;document.body.style.overflow=''}
+  function showLb(){var a=lbList[lbI];$('lbImg').src=a.img;$('lbImg').alt=esc(a.title);$('lbCap').textContent=esc(a.title);$('lbCnt').textContent=(lbI+1)+' / '+lbList.length;$('lbPrev').hidden=$('lbNext').hidden=lbList.length<2}
+  function stepLb(d){lbI=(lbI+d+lbList.length)%lbList.length;showLb()}
+  $('lbX').addEventListener('click',closeLb);$('lbPrev').addEventListener('click',function(){stepLb(-1)});$('lbNext').addEventListener('click',function(){stepLb(1)});
+  $('lb').addEventListener('click',function(e){if(e.target===$('lb'))closeLb()});
+  document.addEventListener('keydown',function(e){if($('lb').hidden)return;if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')stepLb(-1);if(e.key==='ArrowRight')stepLb(1)});
   function render(D){
     /* お知らせ */
     var nl=$('noticeList'); nl.innerHTML='';
@@ -354,6 +395,18 @@ details.credit li{overflow-wrap:anywhere}
       });
     }
 
+    /* アルバム */
+    var AL=(D.album||[]).filter(function(a){return a&&a.img}); var ag=$('albumGrid'); ag.innerHTML='';
+    $('albumEmpty').hidden=AL.length>0; ag.hidden=!AL.length;
+    AL.forEach(function(a,i){
+      var b=document.createElement('button'); b.type='button';
+      var im=document.createElement('img'); im.className='ph'; im.src=a.img; im.alt=esc(a.title)||('写真'+(i+1)); im.loading='lazy';
+      b.appendChild(im);
+      if(a.title){ var t=document.createElement('span'); t.className='ttl'; t.textContent=esc(a.title); b.appendChild(t); }
+      b.addEventListener('click',function(){openLb(AL,i)});
+      ag.appendChild(b);
+    });
+
     /* プロフィール */
     var P=D.profile||{}; var dl=$('profDl'); dl.innerHTML='';
     function addRow(label,val,asTags){
@@ -394,6 +447,7 @@ details.credit li{overflow-wrap:anywhere}
           if(Array.isArray(j.outfits)&&j.outfits.length) cur.outfits=j.outfits;
           if(j.profile&&typeof j.profile==='object') cur.profile=j.profile;
           if(Array.isArray(j.links)&&j.links.length) cur.links=j.links;
+          if(Array.isArray(j.album)) cur.album=j.album;
           render(cur);
         }).catch(function(){});
     }catch(e){}
