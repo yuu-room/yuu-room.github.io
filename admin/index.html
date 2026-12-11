@@ -269,7 +269,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--sky-deep
   function pAlbum(p){
     var card=el('div',{cls:'card'});
     card.appendChild(el('h2',{text:'アルバム'}));
-    card.appendChild(el('p',{cls:'note',text:'スクショやイラストを最大'+ALBUM_MAX+'枚まで入れられます。上から順に並びます。'}));
+    card.appendChild(el('p',{cls:'note',text:'スクショやイラストを最大'+ALBUM_MAX+'枚まで入れられます。'}));
+    card.appendChild(el('p',{cls:'note',text:'上から順にHPに並びます。'}));
     var list=el('div');card.appendChild(list);
     var add=el('button',{cls:'btn sub',type:'button'});
     function draw(){
